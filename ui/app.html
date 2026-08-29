@@ -153,6 +153,15 @@ pre.art{margin:12px 16px;padding:13px 15px;background:var(--sunk);border-radius:
 .pill.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 .spin{padding:26px 16px;color:var(--muted);text-align:center}
 
+.verdict{padding:14px 16px 0;display:flex;gap:12px;align-items:flex-start}
+.verdict .txt{flex:1}
+.verdict h3{font-size:17px;font-weight:600;margin-bottom:3px}
+.verdict p{margin:0;font-size:13.5px;color:var(--muted)}
+.verdict.bad h3{color:var(--bad)} .verdict.warn h3{color:var(--warn)} .verdict.good h3{color:var(--good)}
+.dl{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);
+  border-radius:2px;padding:7px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.dl:hover{border-color:var(--accent);color:var(--accent)}
+
 /* инспект: файл с подсветкой */
 .insp-files{display:flex;gap:2px;padding:10px 16px 0;flex-wrap:wrap}
 .insp-files button{background:var(--sunk);border:1px solid var(--line);border-radius:2px;
@@ -300,6 +309,13 @@ pre.art{margin:12px 16px;padding:13px 15px;background:var(--sunk);border-radius:
 
 <script>
 const $ = s => document.querySelector(s);
+function plural(n, one, few, many){
+  const m10 = n % 10, m100 = n % 100;
+  if(m10 === 1 && m100 !== 11) return one;
+  if(m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+let lastRun = null;   // что скачивать
 let current = null, acceptance = null;
 
 async function boot(){
@@ -447,7 +463,22 @@ function render(r, exampleId, cmp, gen){
     panes.ok += `<div class="hint"><b>Машина не проверяла:</b><br>${r.notes.map(esc).join('<br>')}</div>`;
 
   const s2 = cmp ? cmp.score : null;
+  const vcls = viol.length ? 'bad' : (ques.length ? 'warn' : 'good');
+  const vtitle = viol.length
+      ? `Перед сдачей есть что исправить: ${viol.length} ${plural(viol.length,'нарушение','нарушения','нарушений')}`
+      : (ques.length
+         ? `Нарушений нет, но ${ques.length} ${plural(ques.length,'место требует','места требуют','мест требуют')} вашего решения`
+         : 'Замечаний нет');
+  const vtext = viol.length
+      ? 'Каждое нарушение ниже с точным местом и цитатой. Решение, править или пропустить, за вами.'
+      : (ques.length ? 'Машина не берётся утверждать, что это ошибки: посмотрите глазами.'
+                     : 'Все правила проверены, расхождений не найдено.');
+
   $('#out').innerHTML = head() + `
+    <div class="verdict ${vcls}">
+      <div class="txt"><h3>${vtitle}</h3><p>${vtext}</p></div>
+      <button class="dl" id="dl">Скачать отчёт .md</button>
+    </div>
     <div class="sum">
       <div class="stat ${viol.length?'bad':'good'}"><div class="n">${viol.length}</div><div class="label">нарушений</div></div>
       <div class="stat ${ques.length?'warn':''}"><div class="n">${ques.length}</div><div class="label">вопросов</div></div>
@@ -478,6 +509,19 @@ function render(r, exampleId, cmp, gen){
     $('#pane').innerHTML = panes[t.dataset.p] || '<div class="empty">Пусто.</div>';
     wire();
   });
+  lastRun = {title: (r.checkers[0]||{}).title || 'проверка', result: r, compare: cmp, generated: gen};
+  const dl = $('#dl');
+  if(dl) dl.onclick = async ()=>{
+    dl.textContent = 'собираю…';
+    const md = await fetch('/api/export',{method:'POST',
+      headers:{'content-type':'application/json'}, body:JSON.stringify(lastRun)}).then(x=>x.text());
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], {type:'text/markdown;charset=utf-8'}));
+    a.download = 'отчёт-проверки.md';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    dl.textContent = 'Скачать отчёт .md';
+  };
   wire();
 }
 

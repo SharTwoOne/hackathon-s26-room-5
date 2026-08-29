@@ -52,9 +52,14 @@ PLAIN_SECRET = re.compile(r"\b(sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|[A-Z
 
 
 def matches(inputs: dict[str, str]) -> bool:
+    """Берём конфиги платформы с tensorzero-частью.
+
+    Чистый litellm-конфиг разбирает соседний модуль litellm_config: два
+    модуля на один файл дали бы человеку дублирующиеся находки.
+    """
     joined = "\n".join(inputs.values())
-    return any(n.lower().endswith((".yaml", ".yml")) for n in inputs) and (
-        "model_list" in joined or "tensorzero" in joined or "litellm" in joined)
+    return (any(n.lower().endswith((".yaml", ".yml")) for n in inputs)
+            and "tensorzero" in joined)
 
 
 def _walk(node: Any, path: str = ""):

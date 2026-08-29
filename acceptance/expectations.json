@@ -2,60 +2,171 @@
   "01-спека-по-чеклисту": {
     "title": "Спецификация против чеклиста",
     "must_find": [
-      {"rule_id": "п.3", "contains": "быстро", "why": "слово без метрики"},
-      {"rule_id": "п.3", "contains": "удобн", "why": "слово без метрики"},
-      {"rule_id": "п.1", "contains": "Требования", "why": "раздел без номера"},
-      {"rule_id": "п.1", "contains": "Спецификация", "why": "первый заголовок без номера"},
-      {"rule_id": "п.4", "contains": "СЭД", "why": "аббревиатура не расшифрована"},
-      {"rule_id": "п.5", "contains": "дата", "why": "нет даты и версии документа"},
-      {"rule_id": "п.6", "contains": "таблиц", "why": "таблица без заголовка"},
-      {"rule_id": "п.7", "contains": "регламент", "why": "ссылка без версии"}
+      {
+        "rule_id": "п.3",
+        "contains": "быстро",
+        "why": "слово без метрики"
+      },
+      {
+        "rule_id": "п.3",
+        "contains": "удобн",
+        "why": "слово без метрики"
+      },
+      {
+        "rule_id": "п.1",
+        "contains": "Требования",
+        "why": "раздел без номера"
+      },
+      {
+        "rule_id": "п.1",
+        "contains": "Спецификация",
+        "why": "первый заголовок без номера"
+      },
+      {
+        "rule_id": "п.4",
+        "contains": "СЭД",
+        "why": "аббревиатура не расшифрована"
+      },
+      {
+        "rule_id": "п.5",
+        "contains": "дата",
+        "why": "нет даты и версии документа"
+      },
+      {
+        "rule_id": "п.6",
+        "contains": "таблиц",
+        "why": "таблица без заголовка"
+      },
+      {
+        "rule_id": "п.7",
+        "contains": "регламент",
+        "why": "ссылка без версии"
+      }
     ],
     "must_not_find": [
-      {"contains": "не более 2 секунд", "why": "измеримо, правило соблюдено"},
-      {"contains": "не более 8 полей", "why": "измеримо, правило соблюдено"}
+      {
+        "contains": "не более 2 секунд",
+        "why": "измеримо, правило соблюдено"
+      },
+      {
+        "contains": "не более 8 полей",
+        "why": "измеримо, правило соблюдено"
+      }
     ]
   },
   "02-конфиг": {
     "title": "Конфиг против правил безопасности",
     "must_find": [
-      {"rule_id": "правило 1", "contains": "DB_URL", "why": "пароль открытым текстом"},
-      {"rule_id": "правило 2", "contains": "0.0.0.0", "why": "слушает все интерфейсы"},
-      {"rule_id": "правило 3", "contains": "DEBUG", "why": "отладочный режим включён"},
-      {"rule_id": "правило 4", "contains": "8912", "why": "нестандартный порт без комментария"}
+      {
+        "rule_id": "правило 1",
+        "contains": "DB_URL",
+        "why": "пароль открытым текстом"
+      },
+      {
+        "rule_id": "правило 2",
+        "contains": "0.0.0.0",
+        "why": "слушает все интерфейсы"
+      },
+      {
+        "rule_id": "правило 3",
+        "contains": "DEBUG",
+        "why": "отладочный режим включён"
+      },
+      {
+        "rule_id": "правило 4",
+        "contains": "8912",
+        "why": "нестандартный порт без комментария"
+      }
     ],
     "must_not_find": [
-      {"contains": "API_TOKEN_FILE", "why": "ссылка на файл вне репо - не секрет"}
+      {
+        "contains": "API_TOKEN_FILE",
+        "why": "ссылка на файл вне репо - не секрет"
+      }
     ]
   },
   "03-детали-и-допуски": {
     "title": "Замеры против допусков",
     "must_find": [
-      {"rule_id": "допуск", "contains": "вал-102 · диаметр_мм", "why": "25.03 при 25.00 ± 0.02"}
+      {
+        "rule_id": "допуск",
+        "contains": "вал-102 · диаметр_мм",
+        "why": "25.03 при 25.00 ± 0.02"
+      }
     ],
     "must_not_find": [
-      {"contains": "фланец-7 · толщина_мм", "why": "11.96 при нижней границе 11.95 - не брак"},
-      {"contains": "вал-102 · длина_мм", "why": "139.8 в допуске"},
-      {"contains": "фланец-7 · отверстий_шт", "why": "6 из 6 - в допуске"}
+      {
+        "contains": "фланец-7 · толщина_мм",
+        "why": "11.96 при нижней границе 11.95 - не брак"
+      },
+      {
+        "contains": "вал-102 · длина_мм",
+        "why": "139.8 в допуске"
+      },
+      {
+        "contains": "фланец-7 · отверстий_шт",
+        "why": "6 из 6 - в допуске"
+      }
     ]
   },
   "04-обезличивание": {
     "title": "Обезличивание и обратный маппинг",
-    "must_produce": ["anonymized.txt", "mapping.json"],
+    "must_produce": [
+      "anonymized.txt",
+      "mapping.json"
+    ],
     "artifact_contains": [
-      {"file": "anonymized.txt", "text": "PERSON-1", "times": 2, "why": "один человек - один плейсхолдер"},
-      {"file": "anonymized.txt", "text": "PERSON-2", "why": "второй человек отдельно"},
-      {"file": "anonymized.txt", "text": "PHONE-1"},
-      {"file": "anonymized.txt", "text": "EMAIL-1"},
-      {"file": "anonymized.txt", "text": "EXT-1"},
-      {"file": "anonymized.txt", "text": "INV-0042", "why": "идентификатор сервера не обезличивается"},
-      {"file": "anonymized.txt", "text": "27.08", "why": "дата не персональные данные"}
+      {
+        "file": "anonymized.txt",
+        "text": "PERSON-1",
+        "times": 2,
+        "why": "один человек - один плейсхолдер"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "PERSON-2",
+        "why": "второй человек отдельно"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "PHONE-1"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "EMAIL-1"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "EXT-1"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "INV-0042",
+        "why": "идентификатор сервера не обезличивается"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "27.08",
+        "why": "дата не персональные данные"
+      }
     ],
     "artifact_not_contains": [
-      {"file": "anonymized.txt", "text": "Крылов"},
-      {"file": "anonymized.txt", "text": "Соловьёвой"},
-      {"file": "anonymized.txt", "text": "p.krylov@corp.example"},
-      {"file": "anonymized.txt", "text": "+7 916"}
+      {
+        "file": "anonymized.txt",
+        "text": "Крылов"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "Соловьёвой"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "p.krylov@corp.example"
+      },
+      {
+        "file": "anonymized.txt",
+        "text": "+7 916"
+      }
     ],
     "roundtrip": true,
     "must_not_find": []
@@ -63,13 +174,107 @@
   "05-конфиг-платформы-агентов": {
     "title": "Конфиг платформы агентов (боль Дениса)",
     "must_find": [
-      {"rule_id": "правило 2", "contains": "NOVITAAI_API_KEY", "why": "провайдер yandex работает по чужому ключу"},
-      {"rule_id": "правило 3", "contains": "qwen3-embedding", "why": "у эмбеддера нет цены - расходы мимо"},
-      {"rule_id": "правило 4", "contains": "openrouter-deepseek-v4-flash", "why": "модель объявлена и не используется"}
+      {
+        "rule_id": "правило 2",
+        "contains": "NOVITAAI_API_KEY",
+        "why": "провайдер yandex работает по чужому ключу"
+      },
+      {
+        "rule_id": "правило 3",
+        "contains": "qwen3-embedding",
+        "why": "у эмбеддера нет цены - расходы мимо"
+      },
+      {
+        "rule_id": "правило 4",
+        "contains": "openrouter-deepseek-v4-flash",
+        "why": "модель объявлена и не используется"
+      }
     ],
     "must_not_find": [
-      {"contains": "cached_tokens", "why": "отрицательная цена кэша - легальная скидка, не ошибка"},
-      {"contains": "registrysecret", "why": "имя секрета - не секрет"}
+      {
+        "contains": "cached_tokens",
+        "why": "отрицательная цена кэша - легальная скидка, не ошибка"
+      },
+      {
+        "contains": "registrysecret",
+        "why": "имя секрета - не секрет"
+      }
     ]
+  },
+  "06-конфиг-опечатка-в-провайдере": {
+    "title": "Опечатка в имени поля",
+    "must_find": [
+      {
+        "rule_id": "П1",
+        "contains": "custom_llm_provder",
+        "why": "поле опечатано, парсер не падает"
+      }
+    ],
+    "must_not_find": [
+      {
+        "contains": "custom_llm_provider:",
+        "why": "правильное поле трогать нельзя"
+      }
+    ]
+  },
+  "07-конфиг-кириллица-омоглиф": {
+    "title": "Кириллический двойник в имени",
+    "must_find": [
+      {
+        "rule_id": "П2",
+        "contains": "whis",
+        "why": "имя набрано двумя алфавитами"
+      }
+    ],
+    "must_not_find": []
+  },
+  "08-конфиг-секрет-в-открытую": {
+    "title": "Секрет открытым текстом",
+    "must_find": [
+      {
+        "rule_id": "П3",
+        "contains": "api_key",
+        "why": "ключ значением, а не ссылкой"
+      }
+    ],
+    "must_not_find": [
+      {
+        "contains": "os.environ/NEXARA",
+        "why": "ссылка на хранилище - не секрет"
+      }
+    ]
+  },
+  "09-конфиг-неверный-тип-таймаута": {
+    "title": "Таймаут строкой вместо числа",
+    "must_find": [
+      {
+        "rule_id": "П4",
+        "contains": "timeout",
+        "why": "YAML валиден, тип не тот"
+      }
+    ],
+    "must_not_find": []
+  },
+  "10-конфиг-дублирующаяся-модель": {
+    "title": "Одно имя у двух моделей",
+    "must_find": [
+      {
+        "rule_id": "П5",
+        "contains": "whisper-cloud",
+        "why": "маршрутизация недетерминированная"
+      }
+    ],
+    "must_not_find": []
+  },
+  "11-конфиг-устаревшая-цена": {
+    "title": "Цена на порядки выше соседней",
+    "must_find": [
+      {
+        "rule_id": "П6",
+        "contains": "0.15",
+        "why": "потерян порядок величины"
+      }
+    ],
+    "must_not_find": []
   }
 }

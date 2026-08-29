@@ -50,16 +50,27 @@ def matches(inputs: dict[str, str]) -> bool:
     """
     if not any(n.lower().endswith((".txt", ".md")) for n in inputs):
         return False
-    # чеклист и файл правил - не артефакт для обезличивания
-    if any("правил" in n.lower() or "rule" in n.lower() or "checklist" in n.lower()
-           or "чеклист" in n.lower() for n in inputs):
-        if len(inputs) > 1:
-            return False
-    text = "\n".join(inputs.values())
+    # файл правил лежит рядом с артефактом - работаем с артефактом,
+    # а не отказываемся от всей папки
+    name = _pick_artifact(inputs)
+    if not name:
+        return False
+    text = inputs[name]
     if EMAIL.search(text) or PHONE.search(text) or EXT.search(text):
         return True
     blocked = [(m.start(), m.end()) for m in KEEP.finditer(text)]
     return bool(_find_persons(text, blocked))
+
+
+# Файл с правилами - не артефакт: его обезличивать нельзя, иначе инструмент
+# вычистит примеры из самой инструкции и объявит это работой.
+RULES_HINTS = ("rule", "правил", "checklist", "чеклист", "чек-лист", "политик", "инструкц")
+
+
+def _pick_artifact(inputs: dict[str, str]) -> str:
+    texts = [n for n in inputs if n.lower().endswith((".txt", ".md"))]
+    real = [n for n in texts if not any(h in n.lower() for h in RULES_HINTS)]
+    return (real or texts or [""])[0]
 
 
 def _stem(word: str) -> str:
@@ -159,7 +170,7 @@ def restore(anon_text: str, mapping: dict) -> str:
 
 def check(inputs: dict[str, str]) -> Report:
     rep = Report(checker=NAME)
-    name = next((n for n in inputs if n.lower().endswith((".txt", ".md"))), None)
+    name = _pick_artifact(inputs)
     if not name:
         rep.notes.append("не нашёл текстовый файл")
         return rep
