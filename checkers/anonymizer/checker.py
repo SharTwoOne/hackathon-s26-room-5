@@ -42,10 +42,24 @@ ENDINGS = ("ой", "ей", "ом", "ым", "ам", "ах", "ы", "и", "а", "у
 
 
 def matches(inputs: dict[str, str]) -> bool:
+    """Берёмся за текст, где есть хоть что-то персональное.
+
+    Раньше требовались email или телефон - и текст, где люди названы только
+    по имени и добавочному, молча проходил мимо обезличивания. Это дыра:
+    фамилия уходит наружу ровно так же, как почта.
+    """
     if not any(n.lower().endswith((".txt", ".md")) for n in inputs):
         return False
+    # чеклист и файл правил - не артефакт для обезличивания
+    if any("правил" in n.lower() or "rule" in n.lower() or "checklist" in n.lower()
+           or "чеклист" in n.lower() for n in inputs):
+        if len(inputs) > 1:
+            return False
     text = "\n".join(inputs.values())
-    return bool(EMAIL.search(text) or PHONE.search(text))
+    if EMAIL.search(text) or PHONE.search(text) or EXT.search(text):
+        return True
+    blocked = [(m.start(), m.end()) for m in KEEP.finditer(text)]
+    return bool(_find_persons(text, blocked))
 
 
 def _stem(word: str) -> str:

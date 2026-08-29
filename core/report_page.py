@@ -4,6 +4,7 @@ from __future__ import annotations
 import html
 from datetime import datetime
 
+from core.artifact_block import artifact_block
 from core.render import findings_html
 
 MODULES = [
@@ -186,6 +187,39 @@ pre.cmd .c{color:var(--muted)}
   font-size:14px; border-radius:0 3px 3px 0}
 footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--line);
   color:var(--muted); font-size:13px; display:flex; gap:16px; flex-wrap:wrap}
+.art-block{background:var(--surface); border:1px solid var(--line); border-radius:3px;
+  margin-bottom:18px; overflow:hidden}
+.art-head{padding:16px 18px; border-bottom:1px solid var(--line)}
+.art-head h3{font-size:18px; font-weight:600}
+.art-head .files{font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted);
+  margin-top:4px}
+.stats{display:flex; gap:9px; flex-wrap:wrap; padding:14px 18px 4px}
+.stat{border:1px solid var(--line); border-radius:3px; padding:8px 12px; min-width:88px}
+.stat .n{font-family:"IBM Plex Mono",monospace; font-size:19px; line-height:1.2;
+  font-variant-numeric:tabular-nums}
+.stat.bad{border-color:var(--bad); background:var(--bad-soft)} .stat.bad .n{color:var(--bad)}
+.stat.warn{border-color:var(--warn); background:var(--warn-soft)} .stat.warn .n{color:var(--warn)}
+.stat.good{border-color:var(--good); background:var(--good-soft)} .stat.good .n{color:var(--good)}
+.art-body{padding:12px 18px 18px}
+.art-body .f{margin-bottom:9px}
+details.fold{border-top:1px solid var(--line); margin-top:4px}
+details.fold>summary{padding:12px 18px; cursor:pointer; list-style:none; font-size:14px;
+  color:var(--ink-2); display:flex; gap:9px; align-items:center}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"▸"; color:var(--muted); font-size:11px}
+details.fold[open]>summary::before{content:"▾"}
+details.fold>summary:hover{background:var(--sunk)}
+.fold-body{padding:2px 18px 16px}
+.ok-list{margin:0; padding:0; list-style:none}
+.ok-list li{padding:6px 0; border-bottom:1px solid var(--line); font-size:13.5px;
+  color:var(--ink-2); display:flex; gap:9px}
+.ok-list li:last-child{border-bottom:0}
+.ok-list .m{color:var(--good); font-family:"IBM Plex Mono",monospace}
+pre.art{margin:8px 0 0; padding:12px 14px; background:var(--sunk); border-radius:2px;
+  font-size:12.5px; overflow-x:auto; white-space:pre-wrap; word-break:break-word}
+.art-name{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink-2);
+  margin-top:12px}
+.clean{padding:14px 18px; color:var(--good); font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 """
 
@@ -217,15 +251,9 @@ def build_page(results: list[dict]) -> str:
             f'модуль {_esc(", ".join(r["checkers"]))}</small></span></summary>'
             f'<div class="checks">{checks}</div></details>')
 
-    # живой отчёт по конфигу заказчика
-    live = next((r for r in results if r["example"].startswith("05")), None)
-    live_html = findings_html(live["reports"]) if live else ""
-    live_count = ""
-    if live:
-        v = sum(len(rep.violations) for rep in live["reports"])
-        q = sum(len(rep.questions) for rep in live["reports"])
-        n = sum(len(rep.checked) for rep in live["reports"])
-        live_count = f"{v} нарушения · {q} вопроса к человеку · {n} проверок прошли чисто"
+    blocks = "\n".join(artifact_block(r) for r in results)
+    total_viol = sum(len(rep.violations) for r in results for rep in r["reports"])
+    total_ques = sum(len(rep.questions) for r in results for rep in r["reports"])
 
     mods_html = "\n".join(
         f'<article class="mod"><h3>{_esc(t)}</h3><div class="path">checkers/{_esc(n)}/</div>'
@@ -314,12 +342,11 @@ hint       <span class="c">что сделать</span></pre>
 </section>
 
 <section>
-  <div class="sec-head"><h2>Живой конфиг заказчика</h2><span class="label">{_esc(live_count)}</span></div>
-  <p class="lead">Это не синтетика: реальный рабочий конфиг платформы агентов, который
-    заказчик выложил в репозиторий во время интервью. Своего чеклиста у него не было -
-    правила проверки он держал в опыте. Семь правил ниже вынуты из его же слов
-    и превращены в проверки.</p>
-  {live_html}
+  <div class="sec-head"><h2>Отчёты по артефактам</h2><span class="label">разделы раскрываются</span></div>
+  <p class="lead">Пять артефактов, каждый со своим типом правил. Ниже полный отчёт по каждому:
+    что нарушено, что вынесено человеку на решение, что проверено и признано нормой.
+    Пятый - не синтетика, а настоящий конфиг, который заказчик выложил во время интервью.</p>
+  {blocks}
 </section>
 
 <section>
