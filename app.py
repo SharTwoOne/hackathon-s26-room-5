@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Приложение «Проверка перед сдачей».
+
+Запуск:  python3 app.py
+Дальше:  браузер откроется сам на http://localhost:8765
+
+Ничего никуда не отправляет: работает целиком на этой машине.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from core import registry                      # noqa: E402
+from core.acceptance import load_expectations, verify   # noqa: E402
+from core.loader import load_inputs            # noqa: E402
+
+PORT = 8765
+
+
+def run_on(inputs: dict[str, str]) -> dict:
+    """Прогнать все подходящие модули по набору файлов."""
+    mods = registry.pick(inputs)
+    reports = [m.check(inputs) for m in mods]
+    findings, checked, notes, artifacts = [], [], [], {}
+    for r in reports:
+        findings += [f.as_dict() for f in r.findings]
+        checked += r.checked
+        notes += r.notes
+        artifacts.update(r.artifacts)
+    order = {"нарушение": 0, "вопрос": 1, "норма": 2}
+    findings.sort(key=lambda f: (order.get(f["severity"], 9), f["rule_id"], f["where"]))
+    return {
+        "checkers": [{"name": m.NAME, "title": getattr(m, "TITLE", m.NAME)} for m in mods],
+        "files": sorted(inputs),
+        "findings": findings,
+        "checked": checked,
+        "notes": notes,
+        "artifacts": artifacts,
+        "counts": {
+            "violations": sum(1 for f in findings if f["severity"] == "нарушение"),
+            "questions": sum(1 for f in findings if f["severity"] == "вопрос"),
+            "checked": len(checked),
+        },
+    }
+
+
+def examples_list() -> list[dict]:
+    exps = load_expectations()
+    out = []
+    for folder in sorted((ROOT / "examples").iterdir()):
+        if not folder.is_dir():
+            continue
+        exp = exps.get(folder.name, {})
+        expected = folder / "expected.md"
+        out.append({
+            "id": folder.name,
+            "title": exp.get("title", folder.name),
+            "files": sorted(p.name for p in (folder / "input").glob("*")) if (folder / "input").is_dir() else [],
+            "expected": expected.read_text(encoding="utf-8") if expected.exists() else "",
+        })
+    return out
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):  # тише в консоли
+        pass
+
+    def _send(self, code: int, body: bytes, ctype: str):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, data, code=200):
+        self._send(code, json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                   "application/json; charset=utf-8")
+
+    def do_GET(self):
+        if self.path in ("/", "/index.html"):
+            page = (ROOT / "ui" / "app.html").read_bytes()
+            return self._send(200, page, "text/html; charset=utf-8")
+        if self.path == "/api/examples":
+            return self._json(examples_list())
+        if self.path == "/api/acceptance":
+            exps = load_expectations()
+            results = []
+            for name, exp in exps.items():
+                folder = ROOT / "examples" / name
+                if not folder.is_dir():
+                    continue
+                inputs = load_inputs(folder)
+                reports = [m.check(inputs) for m in registry.pick(inputs)]
+                res = verify(name, reports, exp)
+                results.append({"example": name, "title": res["title"],
+                                "score": res["score"], "passed": res["passed"],
+                                "checks": res["checks"]})
+            return self._json({
+                "results": results,
+                "examples_passed": sum(1 for r in results if r["passed"]),
+                "examples_total": len(results),
+                "checks_passed": sum(r["score"][0] for r in results),
+                "checks_total": sum(r["score"][1] for r in results),
+            })
+        return self._send(404, b"not found", "text/plain; charset=utf-8")
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        payload = json.loads(self.rfile.read(length) or b"{}")
+
+        if self.path == "/api/run-example":
+            folder = ROOT / "examples" / payload.get("id", "")
+            if not folder.is_dir():
+                return self._json({"error": "нет такого примера"}, 404)
+            return self._json(run_on(load_inputs(folder)))
+
+        if self.path == "/api/run":
+            files = payload.get("files") or {}
+            if not files:
+                return self._json({"error": "файлы не пришли"}, 400)
+            return self._json(run_on(files))
+
+        return self._send(404, b"not found", "text/plain; charset=utf-8")
+
+
+def main() -> int:
+    srv = HTTPServer(("127.0.0.1", PORT), Handler)
+    url = f"http://localhost:{PORT}/"
+    print(f"Приложение запущено: {url}")
+    print("Остановить — Ctrl+C. Наружу ничего не уходит.")
+    threading.Timer(0.7, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nОстановлено.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
