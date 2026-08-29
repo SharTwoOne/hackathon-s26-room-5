@@ -1,0 +1,300 @@
+<meta charset="utf-8">
+<title>Проверка перед сдачей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#EEF1F4; --surface:#FFFFFF; --sunk:#E3E8ED;
+  --ink:#0F171E; --ink-2:#42505E; --muted:#6E7C8A;
+  --line:#D3DBE3; --line-2:#BCC7D2;
+  --accent:#0B5FA8; --accent-soft:#E4EEF8;
+  --bad:#A82018; --bad-soft:#FBE9E7;
+  --warn:#8A5A00; --warn-soft:#FBF1DE;
+  --good:#1F6146; --good-soft:#E4F1EA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1319; --surface:#141C24; --sunk:#101820;
+    --ink:#E6ECF2; --ink-2:#AEBCC9; --muted:#7C8B99;
+    --line:#243040; --line-2:#33445A;
+    --accent:#6BA8E8; --accent-soft:#152634;
+    --bad:#F08379; --bad-soft:#2A1614;
+    --warn:#E0AC5C; --warn-soft:#291F10;
+    --good:#67C79C; --good-soft:#12241C;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1319; --surface:#141C24; --sunk:#101820;
+  --ink:#E6ECF2; --ink-2:#AEBCC9; --muted:#7C8B99;
+  --line:#243040; --line-2:#33445A;
+  --accent:#6BA8E8; --accent-soft:#152634;
+  --bad:#F08379; --bad-soft:#2A1614;
+  --warn:#E0AC5C; --warn-soft:#291F10;
+  --good:#67C79C; --good-soft:#12241C;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 24px 96px}
+code,pre,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.label{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted);
+}
+h1,h2,h3{text-wrap:balance; margin:0}
+a{color:var(--accent)}
+
+/* шапка: чертёжная разметка */
+header{
+  border-bottom:1px solid var(--line); background:var(--surface);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:100% 40px,40px 100%;
+  background-position:-1px -1px;
+}
+.hero{max-width:1080px; margin:0 auto; padding:56px 24px 44px; display:flex;
+  gap:40px; align-items:flex-start; flex-wrap:wrap}
+.hero-main{flex:1 1 460px; min-width:0}
+h1{font-size:clamp(32px,4.4vw,50px); font-weight:600; letter-spacing:-.02em; line-height:1.06}
+.tagline{margin:16px 0 0; font-size:18px; color:var(--ink-2); max-width:52ch}
+.flow{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:26px}
+.flow span{
+  font-family:"IBM Plex Mono",monospace; font-size:12.5px; padding:7px 12px;
+  border:1px solid var(--line-2); background:var(--sunk); border-radius:2px;
+}
+.flow .arr{border:0; background:none; color:var(--muted); padding:0 2px}
+
+/* приёмочный штамп */
+.stamp{
+  flex:0 0 auto; border:2px solid var(--accent); border-radius:3px;
+  background:var(--surface); padding:20px 26px; min-width:230px;
+}
+.stamp .label{color:var(--accent)}
+.stamp .big{
+  font-family:"IBM Plex Mono",monospace; font-size:46px; font-weight:600;
+  letter-spacing:-.03em; line-height:1; margin:8px 0 2px; font-variant-numeric:tabular-nums;
+}
+.stamp .sub{font-size:13px; color:var(--ink-2)}
+.stamp .rule{height:1px; background:var(--line); margin:14px 0}
+
+section{margin-top:56px}
+.sec-head{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--line);
+  padding-bottom:10px; margin-bottom:24px}
+.sec-head h2{font-size:23px; font-weight:600; letter-spacing:-.01em}
+.sec-head .label{margin-left:auto}
+.lead{color:var(--ink-2); max-width:66ch; margin:0 0 22px}
+
+/* модули */
+.mods{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.mod{background:var(--surface); border:1px solid var(--line); border-radius:3px; padding:20px}
+.mod h3{font-size:17px; font-weight:600; margin-bottom:2px}
+.mod .path{font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted)}
+.mod p{margin:12px 0 0; font-size:14.5px; color:var(--ink-2)}
+.mod .trap{
+  margin-top:14px; padding:11px 13px; background:var(--warn-soft);
+  border-left:2px solid var(--warn); font-size:13.5px; color:var(--ink);
+}
+.mod .trap b{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--warn); display:block; margin-bottom:4px; font-weight:500}
+
+/* приёмка */
+.ex{background:var(--surface); border:1px solid var(--line); border-radius:3px; margin-bottom:12px;
+  overflow:hidden}
+.ex summary{
+  padding:15px 18px; cursor:pointer; display:flex; align-items:center; gap:14px;
+  list-style:none; font-weight:500;
+}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary:hover{background:var(--sunk)}
+.ex summary:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+.ex .name{flex:1; min-width:0}
+.ex .name small{display:block; font-weight:400; color:var(--muted); font-size:13px}
+.pill{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; padding:4px 9px; border-radius:2px;
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.pill.ok{background:var(--good-soft); color:var(--good); border:1px solid var(--good)}
+.pill.no{background:var(--bad-soft); color:var(--bad); border:1px solid var(--bad)}
+.checks{border-top:1px solid var(--line); padding:6px 18px 16px}
+.chk{display:flex; gap:11px; padding:8px 0; font-size:14px; border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .m{font-family:"IBM Plex Mono",monospace; font-weight:600; flex:0 0 14px}
+.chk.y .m{color:var(--good)} .chk.n .m{color:var(--bad)}
+.chk .why{color:var(--muted); font-size:13px}
+
+/* находки */
+.f{background:var(--surface); border:1px solid var(--line); border-left-width:3px;
+  border-radius:3px; padding:14px 16px; margin-bottom:10px}
+.f.viol{border-left-color:var(--bad)} .f.ques{border-left-color:var(--warn)}
+.fh{display:flex; gap:12px; align-items:baseline; flex-wrap:wrap}
+.rid{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.1em;
+  text-transform:uppercase; padding:3px 7px; border-radius:2px}
+.viol .rid{background:var(--bad-soft); color:var(--bad)}
+.ques .rid{background:var(--warn-soft); color:var(--warn)}
+.where{font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--ink-2);
+  word-break:break-all}
+.what{margin-top:9px; font-weight:500}
+.quote{
+  margin:10px 0 0; padding:10px 12px; background:var(--sunk); border-radius:2px;
+  font-size:12.5px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; color:var(--ink-2);
+}
+.rule,.hint{font-size:13px; color:var(--muted); margin-top:8px}
+.hint{color:var(--accent)}
+.empty{color:var(--muted); font-style:italic}
+
+pre.cmd{
+  background:var(--surface); border:1px solid var(--line); border-radius:3px;
+  padding:16px 18px; overflow-x:auto; font-size:13px; line-height:1.9; margin:0;
+}
+pre.cmd .c{color:var(--muted)}
+.two{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.note{background:var(--accent-soft); border-left:2px solid var(--accent); padding:14px 16px;
+  font-size:14px; border-radius:0 3px 3px 0}
+footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--line);
+  color:var(--muted); font-size:13px; display:flex; gap:16px; flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<header>
+  <div class="hero">
+    <div class="hero-main">
+      <div class="label">Хакатон AI Mindset S26 · «Чужая боль» · комната 5</div>
+      <h1>Проверка артефакта до сдачи</h1>
+      <p class="tagline">Артефакт и чеклист на входе, отчёт о расхождениях на выходе:
+        что нарушено, где именно, по какому пункту. Решение «пропускать или нет»
+        остаётся за человеком - инструмент делает видимым.</p>
+      <div class="flow">
+        <span>артефакт</span><span class="arr">+</span><span>чеклист правил</span>
+        <span class="arr">→</span><span>модуль проверки</span>
+        <span class="arr">→</span><span>отчёт с точным местом</span>
+      </div>
+    </div>
+    <div class="stamp">
+      <div class="label">Приёмка</div>
+      <div class="big">5<span style="color:var(--muted)">/5</span></div>
+      <div class="sub">примеров прошло</div>
+      <div class="rule"></div>
+      <div class="big" style="font-size:30px">38<span style="color:var(--muted)">/38</span></div>
+      <div class="sub">проверок сошлось</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <div class="sec-head"><h2>Как это работает</h2><span class="label">три шага</span></div>
+  <p class="lead">На вход подаётся папка с артефактом. Ядро смотрит, что за файлы внутри,
+    и само выбирает подходящие модули - списка модулей в общем файле нет, ядро обходит
+    папку <code>checkers/</code>. Каждый модуль возвращает находки в одном формате.</p>
+  <div class="two">
+    <div>
+      <div class="label">Одна находка - пять полей</div>
+      <pre class="cmd">rule_id    <span class="c">п.3 / правило 1 - как в чеклисте</span>
+rule_text  <span class="c">текст правила дословно</span>
+where      <span class="c">app.env:5 · вал-102 · диаметр_мм</span>
+quote      <span class="c">то самое место в артефакте</span>
+what       <span class="c">что не так, одной фразой</span>
+hint       <span class="c">что сделать</span></pre>
+    </div>
+    <div>
+      <div class="label">Три степени</div>
+      <div class="f viol"><div class="fh"><span class="rid">нарушение</span></div>
+        <div class="what">факт установлен машиной</div></div>
+      <div class="f ques"><div class="fh"><span class="rid">вопрос</span></div>
+        <div class="what">похоже на нарушение, но решает человек</div></div>
+      <div class="note">Что машина проверить не смогла, попадает в раздел
+        «не проверено» - иначе отчёт врёт молчанием.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Пять модулей</h2><span class="label">один участник - одна папка</span></div>
+  <p class="lead">Половина работы - поймать нарушение. Вторая половина, и она важнее -
+    не поднять тревогу там, где всё в порядке. Проверяльщик, который кричит на каждый
+    второй нормальный файл, человек выключит на третий день. Поэтому у каждого модуля
+    отдельно проверяется, чего он делать не должен.</p>
+  <div class="mods"><article class="mod"><h3>Документ против чеклиста</h3><div class="path">checkers/text_checklist/</div><p>Спецификация, регламент, раздаточные материалы против списка правил, написанного человеком.</p><p>Пункты чеклиста опознаются по формулировке: запрещённые слова, нумерация разделов, аббревиатуры, дата и версия, заголовки таблиц, ссылки без версии, измеримость.</p><div class="trap"><b>чего делать нельзя</b>Измеримое требование трогать нельзя. «Не более 2 секунд» - правило соблюдено.</div></article>
+<article class="mod"><h3>Конфиг против правил безопасности</h3><div class="path">checkers/config_env/</div><p>Файл окружения перед выкаткой: секреты, интерфейсы, отладка, порты.</p><p>Пароль внутри строки подключения ловится, даже если значение похоже на ссылку. Пароль в отчёте маскируется - отчёт можно кинуть в чат.</p><div class="trap"><b>чего делать нельзя</b>API_TOKEN_FILE - ссылка на файл вне репозитория, не секрет. Кричать на него нельзя.</div></article>
+<article class="mod"><h3>Замеры против допусков</h3><div class="path">checkers/tolerances/</div><p>Таблица измерений против таблицы номиналов. Плюс комплектность в обе стороны.</p><p>Считается в Decimal: 11.96 минус 11.95 не должно превратиться в 0.00999999.</p><div class="trap"><b>чего делать нельзя</b>Несимметричный допуск 12.00 +0.10/−0.05: значение 11.96 в допуске, это не брак.</div></article>
+<article class="mod"><h3>Обезличивание и обратный маппинг</h3><div class="path">checkers/anonymizer/</div><p>Текст наружу: люди, телефоны, почта, добавочные - в плейсхолдеры. Плюс mapping.json.</p><p>Падежные формы склеиваются в одного человека: «Анна Соловьёва» и «Анной Соловьёвой» - PERSON-1. Каждое вхождение сохраняет свою форму, поэтому обратный прогон точный.</p><div class="trap"><b>чего делать нельзя</b>Один человек - один плейсхолдер. INV-0042 и дата не персональные данные, их не трогаем.</div></article>
+<article class="mod"><h3>Конфиг платформы агентов</h3><div class="path">checkers/agent_platform/</div><p>litellm и tensorzero: ключи, секреты, цены моделей, связь функций и моделей.</p><p>Правила собраны из интервью с заказчиком - своего чеклиста у него не было, критерии жили в опыте. Семь правил вынуты наружу и стали проверяемыми.</p><div class="trap"><b>чего делать нельзя</b>Отрицательная цена за кэш - легальная скидка, а не ошибка.</div></article></div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Приёмка</h2><span class="label">нажмите строку, чтобы раскрыть</span></div>
+  <p class="lead">Каждый пример из <code>examples/</code> прогоняется и сверяется с ожиданиями:
+    что обязано найтись и на что нельзя срабатывать. Формулировка «прошло N из M» считается
+    машиной, а не глазами.</p>
+  <details class="ex"><summary><span class="pill ok">10/10</span><span class="name">Спецификация против чеклиста<small>examples/01-спека-по-чеклисту · модуль text_checklist</small></span></summary><div class="checks"><div class="chk y"><span class="m">✓</span><span>нашёл: п.3 быстро<span class="why"> — слово без метрики</span><span class="why"> [spec.md:3 — «быстро» без метрики]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.3 удобн<span class="why"> — слово без метрики</span><span class="why"> [spec.md:3 — «быстро» без метрики]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.1 Требования<span class="why"> — раздел без номера</span><span class="why"> [spec.md:5 — раздел «Требования» без номера]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.1 Спецификация<span class="why"> — первый заголовок без номера</span><span class="why"> [spec.md:1 — раздел «Спецификация портала заявок» без номера]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.4 СЭД<span class="why"> — аббревиатура не расшифрована</span><span class="why"> [spec.md:6 — аббревиатура «СЭД» не расшифрована при первом употреблении]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.5 дата<span class="why"> — нет даты и версии документа</span><span class="why"> [spec.md:1 — у документа не указана дата и версия]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.6 таблиц<span class="why"> — таблица без заголовка</span><span class="why"> [spec.md:9 — у таблицы пустая шапка - непонятно, что в ней]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: п.7 регламент<span class="why"> — ссылка без версии</span><span class="why"> [spec.md:14 — ссылка на «регламенте» без номера версии]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: не более 2 секунд<span class="why"> — измеримо, правило соблюдено</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: не более 8 полей<span class="why"> — измеримо, правило соблюдено</span></span></div></div></details><details class="ex"><summary><span class="pill ok">5/5</span><span class="name">Конфиг против правил безопасности<small>examples/02-конфиг · модуль config_env</small></span></summary><div class="checks"><div class="chk y"><span class="m">✓</span><span>нашёл: правило 1 DB_URL<span class="why"> — пароль открытым текстом</span><span class="why"> [app.env:5 — в DB_URL лежит сам секрет открытым текстом]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: правило 2 0.0.0.0<span class="why"> — слушает все интерфейсы</span><span class="why"> [app.env:2 — сервис слушает 0.0.0.0, в комментарии нет пометки «публичный»]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: правило 3 DEBUG<span class="why"> — отладочный режим включён</span><span class="why"> [app.env:4 — отладочный режим включён]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: правило 4 8912<span class="why"> — нестандартный порт без комментария</span><span class="why"> [app.env:3 — порт 8912 нестандартный, комментария о том, что на нём живёт, нет]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: API_TOKEN_FILE<span class="why"> — ссылка на файл вне репо - не секрет</span></span></div></div></details><details class="ex"><summary><span class="pill ok">4/4</span><span class="name">Замеры против допусков<small>examples/03-детали-и-допуски · модуль tolerances</small></span></summary><div class="checks"><div class="chk y"><span class="m">✓</span><span>нашёл: допуск вал-102 · диаметр_мм<span class="why"> — 25.03 при 25.00 ± 0.02</span><span class="why"> [вал-102 · диаметр_мм — вне допуска: на 0.01 выше верхней границы 25.02]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: фланец-7 · толщина_мм<span class="why"> — 11.96 при нижней границе 11.95 - не брак</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: вал-102 · длина_мм<span class="why"> — 139.8 в допуске</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: фланец-7 · отверстий_шт<span class="why"> — 6 из 6 - в допуске</span></span></div></div></details><details class="ex"><summary><span class="pill ok">14/14</span><span class="name">Обезличивание и обратный маппинг<small>examples/04-обезличивание · модуль anonymizer</small></span></summary><div class="checks"><div class="chk y"><span class="m">✓</span><span>выдал файл: anonymized.txt</span></div>
+<div class="chk y"><span class="m">✓</span><span>выдал файл: mapping.json</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: PERSON-1 встречается 2 раза<span class="why"> — один человек - один плейсхолдер</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: есть PERSON-2<span class="why"> — второй человек отдельно</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: есть PHONE-1</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: есть EMAIL-1</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: есть EXT-1</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: есть INV-0042<span class="why"> — идентификатор сервера не обезличивается</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: есть 27.08<span class="why"> — дата не персональные данные</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: не осталось «Крылов»</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: не осталось «Соловьёвой»</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: не осталось «p.krylov@corp.example»</span></div>
+<div class="chk y"><span class="m">✓</span><span>anonymized.txt: не осталось «+7 916»</span></div>
+<div class="chk y"><span class="m">✓</span><span>обратный прогон вернул оригинал байт в байт</span></div></div></details><details class="ex"><summary><span class="pill ok">5/5</span><span class="name">Конфиг платформы агентов (боль Дениса)<small>examples/05-конфиг-платформы-агентов · модуль agent_platform</small></span></summary><div class="checks"><div class="chk y"><span class="m">✓</span><span>нашёл: правило 2 NOVITAAI_API_KEY<span class="why"> — провайдер yandex работает по чужому ключу</span><span class="why"> [test-values.yaml · [models.yandex-deepseek-v4-flash.providers.yandex] — провайдер «yandex» (https://ai.api.cloud.yandex.net/v1) работает по ключу NOVITAAI_API_KEY, а он принадлежит novita]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: правило 3 qwen3-embedding<span class="why"> — у эмбеддера нет цены - расходы мимо</span><span class="why"> [test-values.yaml · [embedding_models.qwen3-embedding-0-6b] — цена не проставлена - расходы по этой модели не считаются]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>нашёл: правило 4 openrouter-deepseek-v4-flash<span class="why"> — модель объявлена и не используется</span><span class="why"> [test-values.yaml · [models.openrouter-deepseek-v4-flash] — модель объявлена, но ни одна функция её не использует]</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: cached_tokens<span class="why"> — отрицательная цена кэша - легальная скидка, не ошибка</span></span></div>
+<div class="chk y"><span class="m">✓</span><span>не поднял ложную тревогу: registrysecret<span class="why"> — имя секрета - не секрет</span></span></div></div></details>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Живой конфиг заказчика</h2><span class="label">2 нарушения · 4 вопроса к человеку · 22 проверок прошли чисто</span></div>
+  <p class="lead">Это не синтетика: реальный рабочий конфиг платформы агентов, который
+    заказчик выложил в репозиторий во время интервью. Своего чеклиста у него не было -
+    правила проверки он держал в опыте. Семь правил ниже вынуты из его же слов
+    и превращены в проверки.</p>
+  <div class="f ques"><div class="fh"><span class="rid">правило 1</span><span class="where">litellm-config.yaml:9</span></div><div class="what">переменная CLOUD_API_KEY используется, а в этом файле раздела секретов нет - проверить, заведена ли она в деплое этого сервиса</div><pre class="quote">api_key: os.environ/CLOUD_API_KEY</pre><div class="rule">правило: Каждая переменная с ключом, которую использует конфиг, заведена в секретах — иначе сервис не поднимется</div><div class="hint">→ добавить CLOUD_API_KEY в секреты того деплоя, который поднимает litellm-config.yaml</div></div>
+<div class="f ques"><div class="fh"><span class="rid">правило 1</span><span class="where">litellm-config.yaml:21</span></div><div class="what">переменная NEXARA_API_KEY используется, а в этом файле раздела секретов нет - проверить, заведена ли она в деплое этого сервиса</div><pre class="quote">api_key: os.environ/NEXARA_API_KEY</pre><div class="rule">правило: Каждая переменная с ключом, которую использует конфиг, заведена в секретах — иначе сервис не поднимется</div><div class="hint">→ добавить NEXARA_API_KEY в секреты того деплоя, который поднимает litellm-config.yaml</div></div>
+<div class="f ques"><div class="fh"><span class="rid">правило 1</span><span class="where">litellm-config.yaml:2</span></div><div class="what">переменная PROXY_MASTER_KEY используется, а в этом файле раздела секретов нет - проверить, заведена ли она в деплое этого сервиса</div><pre class="quote">master_key: os.environ/PROXY_MASTER_KEY</pre><div class="rule">правило: Каждая переменная с ключом, которую использует конфиг, заведена в секретах — иначе сервис не поднимется</div><div class="hint">→ добавить PROXY_MASTER_KEY в секреты того деплоя, который поднимает litellm-config.yaml</div></div>
+<div class="f viol"><div class="fh"><span class="rid">правило 2</span><span class="where">test-values.yaml · [models.yandex-deepseek-v4-flash.providers.yandex]</span></div><div class="what">провайдер «yandex» (https://ai.api.cloud.yandex.net/v1) работает по ключу NOVITAAI_API_KEY, а он принадлежит novita</div><pre class="quote">api_base = https://ai.api.cloud.yandex.net/v1 · api_key_location = env::NOVITAAI_API_KEY</pre><div class="rule">правило: Имя ключа соответствует провайдеру, к которому он подставлен</div><div class="hint">→ подставить ключ YANDEX_API_KEY или исправить api_base</div></div>
+<div class="f viol"><div class="fh"><span class="rid">правило 3</span><span class="where">test-values.yaml · [embedding_models.qwen3-embedding-0-6b]</span></div><div class="what">цена не проставлена - расходы по этой модели не считаются</div><pre class="quote">[embedding_models.qwen3-embedding-0-6b] без блока cost</pre><div class="rule">правило: У каждой модели и эмбеддера проставлена цена — иначе расходы считаются мимо</div><div class="hint">→ добавить cost с ценами за миллион токенов</div></div>
+<div class="f ques"><div class="fh"><span class="rid">правило 4</span><span class="where">test-values.yaml · [models.openrouter-deepseek-v4-flash]</span></div><div class="what">модель объявлена, но ни одна функция её не использует</div><pre class="quote">[models.openrouter-deepseek-v4-flash]</pre><div class="rule">правило: Каждая модель, объявленная в конфиге, используется хотя бы одной функцией</div><div class="hint">→ убрать лишнее или добавить вариант функции - лишний параметр потом ищется по логам</div></div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>Как запустить</h2><span class="label">без зависимостей, кроме pyyaml</span></div>
+  <pre class="cmd"><span class="c"># проверить один артефакт</span>
+python3 -m core check examples/02-конфиг
+
+<span class="c"># прогнать всю приёмку и пересобрать эту страницу</span>
+python3 -m core accept --html ui/index.html
+
+<span class="c"># обезличить текст и забрать mapping.json</span>
+python3 -m core check examples/04-обезличивание --out out/</pre>
+</section>
+
+<footer>
+  <span>Собрано прогоном 29.08.2026, 11:30</span>
+  <span>Страница пересобирается командой accept - цифры в ней всегда фактические</span>
+</footer>
+</div>
