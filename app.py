@@ -183,7 +183,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/export":
             md = to_markdown(payload.get("title", "проверка"),
                              payload.get("result") or {},
-                             payload.get("compare"), payload.get("generated"))
+                             payload.get("compare"), payload.get("generated"),
+                             payload.get("acceptance"))
             return self._send(200, md.encode("utf-8"), "text/markdown; charset=utf-8")
 
         if self.path == "/api/run":

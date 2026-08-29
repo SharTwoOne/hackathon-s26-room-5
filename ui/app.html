@@ -509,7 +509,8 @@ function render(r, exampleId, cmp, gen){
     $('#pane').innerHTML = panes[t.dataset.p] || '<div class="empty">Пусто.</div>';
     wire();
   });
-  lastRun = {title: (r.checkers[0]||{}).title || 'проверка', result: r, compare: cmp, generated: gen};
+  lastRun = {title: (r.checkers[0]||{}).title || 'проверка', result: r,
+             compare: cmp, generated: gen, acceptance: acc};
   const dl = $('#dl');
   if(dl) dl.onclick = async ()=>{
     dl.textContent = 'собираю…';
