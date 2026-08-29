@@ -46,10 +46,33 @@ ENDINGS = ("ой", "ей", "ом", "ым", "ам", "ах", "ы", "и", "а", "у
 
 
 def matches(inputs: dict[str, str]) -> bool:
+    """Берёмся за текст, где есть хоть что-то персональное.
+
+    Требовать email или телефон нельзя: текст, где люди названы только
+    фамилией и добавочным, тогда молча проходит мимо обезличивания.
+    """
     if not any(n.lower().endswith((".txt", ".md")) for n in inputs):
         return False
-    text = "\n".join(inputs.values())
-    return bool(EMAIL.search(text) or PHONE.search(text))
+    name = _pick_artifact(inputs)
+    if not name:
+        return False
+    text = inputs[name]
+    if EMAIL.search(text) or PHONE.search(text) or EXT.search(text):
+        return True
+    blocked = [(m.start(), m.end()) for m in KEEP.finditer(text)]
+    return bool(_find_persons(text, blocked))
+
+
+# Файл с правилами - не артефакт: его обезличивать нельзя, иначе инструмент
+# вычистит примеры из самой инструкции и объявит это работой.
+RULES_HINTS = ("rule", "правил", "checklist", "чеклист", "чек-лист", "политик", "инструкц")
+
+
+def _pick_artifact(inputs: dict[str, str]) -> str:
+    """Какой файл обезличиваем. Файлы правил пропускаем."""
+    texts = [n for n in inputs if n.lower().endswith((".txt", ".md"))]
+    real = [n for n in texts if not any(h in n.lower() for h in RULES_HINTS)]
+    return (real or texts or [""])[0]
 
 
 def _stem(word: str) -> str:
@@ -149,7 +172,7 @@ def restore(anon_text: str, mapping: dict) -> str:
 
 def check(inputs: dict[str, str]) -> Report:
     rep = Report()
-    name = next((n for n in inputs if n.lower().endswith((".txt", ".md"))), None)
+    name = _pick_artifact(inputs)
     if not name:
         rep.runtime_only.append("не нашёл текстовый файл")
         return rep
@@ -168,6 +191,11 @@ def check(inputs: dict[str, str]) -> Report:
             f"{ph} ← {value}" + (f" (вхождений: {times}, формы: {', '.join(forms)})" if times > 1 else ""))
     for kept in mapping["kept"]:
         rep.notes.append(f"не трогали: {kept} - не персональные данные")
+
+    kinds = sorted({ph.rsplit("-", 1)[0] for ph in mapping["map"]})
+    if kinds:
+        rep.notes.append("скрыто по видам: " + ", ".join(
+            f"{k} — {sum(1 for ph in mapping['map'] if ph.startswith(k + '-'))}" for k in kinds))
 
     rule = "Персональные данные заменены плейсхолдерами, обратный прогон возвращает оригинал"
     if back != original:
