@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from core import registry                      # noqa: E402
 from core.acceptance import load_expectations, verify   # noqa: E402
+from core.export_md import to_markdown         # noqa: E402
 from core.loader import load_inputs            # noqa: E402
 from generator.compare import compare, compare_anonymizer   # noqa: E402
 from generator.defects import KINDS, generate  # noqa: E402
@@ -178,6 +179,12 @@ class Handler(BaseHTTPRequestHandler):
                 cmp = compare(g, result["findings"])
             return self._json({"generated": {k: v for k, v in g.items() if k != "files"},
                                "result": result, "compare": cmp})
+
+        if self.path == "/api/export":
+            md = to_markdown(payload.get("title", "проверка"),
+                             payload.get("result") or {},
+                             payload.get("compare"), payload.get("generated"))
+            return self._send(200, md.encode("utf-8"), "text/markdown; charset=utf-8")
 
         if self.path == "/api/run":
             files = payload.get("files") or {}
